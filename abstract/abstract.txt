@@ -1,0 +1,17 @@
+IR BASED OBSTACLE DETECTION WITH AUTOMATED EMAIL NOTIFICATIONS
+ 
+ABSTRACT : 
+The IR-based obstacle detection system with email notifications is an innovative and efficient solution for real-time obstacle detection and instant alerting. This system employs an IR sensor module to detect obstacles by identifying reflected infrared light from nearby objects. The detection signal is then processed by a microcontroller, such as an Arduino Uno, which acts as the brain of the system. The microcontroller communicates with a Wi-Fi module, like ESP8266 or ESP32, to send email notifications to a predefined email address. These alerts can be easily viewed in the user’s email inbox, enabling prompt responses to detected obstacles.
+This system stands out for its seamless integration of hardware and software, which ensures smooth real-time monitoring. The IR sensors provide accurate and reliable obstacle detection, even in challenging environments, while the Wi-Fi module facilitates wireless communication, eliminating the need for physical connections. Its design is lightweight and compact, making it easy to install and operate. Additionally, the system is highly cost-effective, making it an accessible choice for a wide range of applications, including security systems, industrial automation, and smart devices.
+One of the system’s key strengths is its scalability. It can be adapted for larger or more complex systems with minimal adjustments, ensuring long-term usability. Furthermore, its ability to send instant email notifications enhances both safety and convenience, allowing users to stay informed and take necessary actions in real-time. This combination of advanced features and ease of use makes the IR-based obstacle detection system a practical choice for modern technological needs.
+.
+HARDWARE USED : 
+•IR Sensors 
+•Arduino Uno Board
+•Wi-Fi module NodeMCU
+•Power Supply 
+•Breadboard with jumping wires
+•Additional Components Heat Sink, Capacitors 
+
+SOFTWARE USED : 
+•Arduino IDE

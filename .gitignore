@@ -1,0 +1,44 @@
+# Arduino IDE & Build Outputs
+build/
+*.bin
+*.elf
+*.hex
+*.eep
+*.map
+*.lst
+*.sym
+*.lss
+*.tmp
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+.clang_complete
+.gcc-flags.json
+
+# Local Secrets & Configuration (never commit real credentials)
+secrets.h
+config.h
+credentials.h
+*.env
+.env.*
+
+# IDE & Editor Caches
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*.docx
+~$*.doc
