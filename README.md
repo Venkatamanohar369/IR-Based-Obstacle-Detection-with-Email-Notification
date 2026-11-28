@@ -69,35 +69,36 @@ IR-Based-Obstacle-Detection-with-Email-Notification/
 ├── PROJECT_MASTER.md           # Authoritative technical documentation
 ├── AGENTS.md                   # Permanent maintenance rules for AI agents
 ├── .gitignore
-├── abstract/
-│   └── abstract.txt            # Original project abstract
-├── code/
+├── docs/
+│   ├── abstract/
+│   │   └── abstract.txt            # Original project abstract
+│   ├── images/
+│   │   ├── setup.jpg               # Hardware assembly
+│   │   ├── working1.jpg            # Powered demo (LCD & IR sensors)
+│   │   └── working2.jpg            # Sanitized email alert proof
+│   ├── report/
+│   │   └── project_report.docx     # Sanitized original diploma project report
+│   └── video/
+│       └── video.txt               # Demo video link
+├── src/
 │   ├── arduino_uno/
-│   │   └── arduino_uno.ino     # NEW IMPLEMENTATION: IR sequence, LCD, LEDs, UART
+│   │   └── arduino_uno.ino         # NEW IMPLEMENTATION: IR sequence, LCD, LEDs, UART
 │   ├── nodemcu/
-│   │   └── nodemcu_esp8266.ino # Recovered & corrected NodeMCU ESP8266 firmware
-│   └── secrets.example.h       # Credential template (copy to nodemcu/secrets.h)
-├── images/
-│   ├── setup.jpg               # Hardware assembly
-│   ├── working1.jpg            # Powered demo (LCD & IR sensors)
-│   └── working2.jpg            # Sanitized email alert proof
-├── report/
-│   └── project_report.docx     # Sanitized original diploma project report
-└── video/
-    └── video.txt               # Demo video link
+│   │   └── nodemcu_esp8266.ino     # Recovered & corrected NodeMCU ESP8266 firmware
+│   └── secrets.example.h           # Credential template (copy to nodemcu/secrets.h)
 ```
 
 ## Setup & Configuration
 
 1. Install **Arduino IDE**, the **Arduino AVR Boards** package (`Arduino Uno`), and the **ESP8266 Board Package** (`NodeMCU 1.0 (ESP-12E Module)`).
 2. Install the `EMailSender` library in Arduino IDE.
-3. Copy [`code/secrets.example.h`](code/secrets.example.h) to `code/nodemcu/secrets.h` (gitignored) and enter your Wi-Fi SSID/password, sender Gmail + Google App Password, recipient email, and ThingSpeak Write API key.
-4. Open [`code/arduino_uno/arduino_uno.ino`](code/arduino_uno/arduino_uno.ino) in Arduino IDE and upload to **Arduino Uno**.
+3. Copy [`src/secrets.example.h`](src/secrets.example.h) to `src/nodemcu/secrets.h` (gitignored) and enter your Wi-Fi SSID/password, sender Gmail + Google App Password, recipient email, and ThingSpeak Write API key.
+4. Open [`src/arduino_uno/arduino_uno.ino`](src/arduino_uno/arduino_uno.ino) in Arduino IDE and upload to **Arduino Uno**.
 5. Open [`code/nodemcu/nodemcu_esp8266.ino`](code/nodemcu/nodemcu_esp8266.ino) in Arduino IDE and upload at `9600` baud to **NodeMCU 1.0 (ESP-12E Module)**.
 
 ## Project Images
 
-![Hardware Setup](images/setup.jpg)
+![Hardware Setup](docs/images/setup.jpg)
 ![Working LCD and Sensors](images/working1.jpg)
 ![Email Alert Notification](images/working2.jpg)
 
