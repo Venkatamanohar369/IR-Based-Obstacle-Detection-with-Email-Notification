@@ -60,7 +60,7 @@ arduino-cli board list                 # shows your COM ports
 ./scripts/flash.sh nodemcu
 ```
 
-`setup` installs the board packages and the `EMailSender` library and creates `secrets.h` for you.
+`setup` installs the board packages, the `LiquidCrystal` and `EMailSender` libraries, and creates `secrets.h` for you.
 `flash check` compiles both sketches without any board connected.
 
 ## Quick start (Arduino IDE)
@@ -68,7 +68,7 @@ arduino-cli board list                 # shows your COM ports
 1. Install the Arduino IDE, then in Boards Manager install **Arduino AVR Boards** and **esp8266**
    (add `https://arduino.esp8266.com/stable/package_esp8266com_index.json` under
    File > Preferences > Additional boards manager URLs).
-2. Library Manager: install **EMailSender**.
+2. Library Manager: install **EMailSender**. (`LiquidCrystal` comes with the IDE, but if the Uno sketch says it can't find it, install it here too.)
 3. Copy `src/nodemcu_esp8266/secrets.example.h` to `secrets.h` in the same folder and fill it in.
 4. Open `src/arduino_uno/arduino_uno.ino`, board **Arduino Uno**, upload.
 5. Open `src/nodemcu_esp8266/nodemcu_esp8266.ino`, board **NodeMCU 1.0 (ESP-12E Module)**, upload.

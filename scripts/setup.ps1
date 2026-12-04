@@ -28,7 +28,8 @@ arduino-cli core install arduino:avr
 Write-Host "==> Installing ESP8266 core (NodeMCU)"
 arduino-cli core install esp8266:esp8266
 
-Write-Host "==> Installing EMailSender library"
+Write-Host "==> Installing libraries (LiquidCrystal for the Uno, EMailSender for the NodeMCU)"
+arduino-cli lib install "LiquidCrystal"
 arduino-cli lib install "EMailSender"
 
 $secrets = Join-Path $root "src\nodemcu_esp8266\secrets.h"
