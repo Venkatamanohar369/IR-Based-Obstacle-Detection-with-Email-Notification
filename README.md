@@ -1,117 +1,130 @@
-# IR-Based Obstacle Detection with Automated Email Notification
+# IR Obstacle Detection with Email Notification
 
-An embedded IoT system that detects obstacles/visitors using two infrared (IR) sensor modules, displays a live bidirectional count on a 16×2 LCD, indicates status with LEDs, and sends automated email alerts over Wi-Fi via a NodeMCU ESP8266.
+![Build](https://github.com/<your-username>/IR-Based-Obstacle-Detection-with-Email-Notification/actions/workflows/build.yml/badge.svg)
 
-## Summary
+A bi-directional visitor counter that emails you. Two IR sensors across a doorway tell an
+Arduino Uno who is coming in and who is going out. The count shows on a 16x2 LCD, and a
+NodeMCU (ESP8266) sends an email for every event over Wi-Fi. It can also log the count to ThingSpeak.
 
-**Problem**
+![Hardware setup](docs/images/setup.jpg)
 
-Get a remote notification when an obstacle is detected.
-
-**Built**
-
-IR sensors with an Arduino Uno and a NodeMCU, with status shown on an LCD on a single demo board.
-
-**Outcome**
-
-The NodeMCU sends an email alert over SMTP, so the system can be monitored remotely.
-
----
-
-## System Architecture
+## How it works
 
 ```text
-2x IR Sensors ──► Arduino Uno (ATmega328P) ──► 16x2 LCD (JHD 162A) & 2x Status LEDs
-                         │
-                         │ UART Serial (9600 baud)
-                         ▼
-               NodeMCU ESP8266 (ESP-12E) ──► Wi-Fi ──► Gmail SMTP Email + ThingSpeak
+2x IR sensors --> Arduino Uno --> 16x2 LCD + 2 LEDs
+                      |
+                      | serial, 9600 baud, one line per event
+                      v
+                  NodeMCU ESP8266 --> Wi-Fi --> Gmail email (+ ThingSpeak, optional)
 ```
 
-## Working Principle
+- Sensor 1 then sensor 2 = someone **entered**. Sensor 2 then sensor 1 = someone **exited**.
+- The Uno sends lines like `PERSON_HAVE_ENTERED COUNT:3` to the NodeMCU.
+- The NodeMCU turns each line into an email. Events that come in faster than every 10 s are
+  merged into one email so Gmail doesn't flag the account.
 
-1. Two active IR sensor modules (IR emitter + photodiode + LM393 comparator) detect obstacles or passersby by sensing reflected infrared light.
-2. The **Arduino Uno** processes the sensor signals, updates the bidirectional count, displays `"Bi - Directional Visitor Counter"` and counts on the **16×2 LCD**, and drives two **indicator LEDs**.
-3. The Arduino Uno transmits event strings (e.g., `PERSON_HAVE_ENTERED COUNT:3`) over UART serial (`9600` baud) to the **NodeMCU ESP8266**.
-4. The NodeMCU connects to Wi-Fi, dispatches an automated email alert via Gmail SMTP (`EMailSender`), and optionally logs data to ThingSpeak.
+![LCD and sensors](docs/images/working1.jpg)
+![Email alert](docs/images/working2.jpg)
 
-## Hardware Components
+## What you need
 
-- **Arduino Uno** (ATmega328P)
-- **NodeMCU 1.0 (ESP-12E / ESP8266)** with CP2102 USB-UART bridge
-- **2× IR Obstacle Sensor Modules** (LM393 comparator + potentiometer)
-- **16×2 Alphanumeric LCD** (`JHD 162A`, HD44780-compatible) with contrast potentiometer
-- **2× High-Brightness Indicator LEDs**
-- **Custom Carrier PCB** with `12V DC` barrel jack, TO-220 linear voltage regulator with heatsink, filter capacitors, power LED, and reset button
+- Arduino Uno
+- NodeMCU 1.0 (ESP-12E)
+- 2x IR obstacle sensor modules (LM393 type)
+- 16x2 LCD (HD44780 compatible) and a 10k pot for contrast
+- 2x LEDs (+ resistors), jumper wires, 2 resistors (1k and 2k) for the voltage divider
+- 5 V / 12 V supply, a Gmail account with 2-Step Verification (for the App Password)
 
-> [!NOTE]
-> A dedicated circuit diagram image is not included in the repository. See [`PROJECT_MASTER.md`](PROJECT_MASTER.md) for verified PCB markings and remaining hardware uncertainties.
+Wiring is in [docs/wiring.md](docs/wiring.md). **Don't skip the voltage divider** on Uno TX to NodeMCU RX.
 
-## Software & Dependencies
+## Quick start (with scripts)
 
-- **IDE:** Arduino IDE (AVR Boards for Arduino Uno + ESP8266 Board Package for NodeMCU)
-- **Arduino Uno Libraries:** `LiquidCrystal` (built-in)
-- **NodeMCU Libraries:** `ESP8266WiFi`, `ESP8266WiFiMulti`, `WiFiClientSecure`, `EMailSender`
+You need [arduino-cli](https://arduino.github.io/arduino-cli/latest/installation/) installed.
 
-## Features
+**Windows (PowerShell)**
 
-- Real-time IR obstacle/visitor detection
-- Bidirectional counting displayed on a 16×2 LCD
-- Local visual indication via 2 status LEDs
-- Automated Gmail SMTP email alerts via NodeMCU ESP8266
-- ThingSpeak HTTP data upload helper (`upload()`)
+```powershell
+.\scripts\setup.ps1
+# edit src\nodemcu_esp8266\secrets.h
+arduino-cli board list                 # shows your COM ports
+.\scripts\flash.ps1 uno COM3
+.\scripts\flash.ps1 nodemcu COM5
+```
 
-## Project Structure
+**macOS / Linux**
+
+```bash
+./scripts/setup.sh
+# edit src/nodemcu_esp8266/secrets.h
+./scripts/flash.sh uno
+./scripts/flash.sh nodemcu
+```
+
+`setup` installs the board packages and the `EMailSender` library and creates `secrets.h` for you.
+`flash check` compiles both sketches without any board connected.
+
+## Quick start (Arduino IDE)
+
+1. Install the Arduino IDE, then in Boards Manager install **Arduino AVR Boards** and **esp8266**
+   (add `https://arduino.esp8266.com/stable/package_esp8266com_index.json` under
+   File > Preferences > Additional boards manager URLs).
+2. Library Manager: install **EMailSender**.
+3. Copy `src/nodemcu_esp8266/secrets.example.h` to `secrets.h` in the same folder and fill it in.
+4. Open `src/arduino_uno/arduino_uno.ino`, board **Arduino Uno**, upload.
+5. Open `src/nodemcu_esp8266/nodemcu_esp8266.ino`, board **NodeMCU 1.0 (ESP-12E Module)**, upload.
+6. Open the NodeMCU Serial Monitor at 9600 baud. You should see it connect to Wi-Fi.
+
+**Pull the Uno-to-NodeMCU serial wire while uploading to either board**, then plug it back in.
+
+## Getting the Gmail App Password
+
+1. Turn on 2-Step Verification for the sender Gmail account.
+2. Google Account > Security > App passwords, create one, copy the 16 characters.
+3. Paste it into `SENDER_APP_PASS` in `secrets.h`. Your normal password will not work.
+
+## Settings you might want to change
+
+| Where | What |
+| :--- | :--- |
+| `arduino_uno.ino`, top | pin numbers, `IR_ACTIVE_STATE`, debounce and timeout times |
+| `secrets.h` | Wi-Fi, Gmail, ThingSpeak key, `EMAIL_MIN_INTERVAL_MS` |
+
+## Troubleshooting
+
+| Problem | Try this |
+| :--- | :--- |
+| Upload fails or times out | Disconnect the TX/RX wire between the boards first |
+| Count never changes | Set `IR_ACTIVE_STATE` to `HIGH`; adjust the pot on the sensors until their LED reacts |
+| Entry counts as exit | Swap the two sensor pins in the Uno sketch (or swap the sensors) |
+| LCD shows blocks or nothing | Turn the contrast pot; check the six LCD data wires |
+| NodeMCU never connects | Wi-Fi must be 2.4 GHz; check SSID and password in `secrets.h` |
+| `Email: FAILED` | Use an App Password, not the account password; check the recipient address |
+| Garbage characters in Serial Monitor | Set the monitor to 9600 baud |
+| `secrets.h not found` while compiling | Copy `secrets.example.h` to `secrets.h` (see above) |
+
+## Project layout
 
 ```text
-IR-Based-Obstacle-Detection-with-Email-Notification/
-├── README.md
-├── PROJECT_MASTER.md           # Authoritative technical documentation
-├── AGENTS.md                   # Permanent maintenance rules for AI agents
-├── .gitignore
-├── docs/
-│   ├── abstract/
-│   │   └── abstract.txt            # Original project abstract
-│   ├── images/
-│   │   ├── setup.jpg               # Hardware assembly
-│   │   ├── working1.jpg            # Powered demo (LCD & IR sensors)
-│   │   └── working2.jpg            # Sanitized email alert proof
-│   ├── report/
-│   │   └── project_report.docx     # Sanitized original diploma project report
-│   └── video/
-│       └── video.txt               # Demo video link
-├── src/
-│   ├── arduino_uno/
-│   │   └── arduino_uno.ino         # NEW IMPLEMENTATION: IR sequence, LCD, LEDs, UART
-│   ├── nodemcu/
-│   │   └── nodemcu_esp8266.ino     # Recovered & corrected NodeMCU ESP8266 firmware
-│   └── secrets.example.h           # Credential template (copy to nodemcu/secrets.h)
+src/
+  arduino_uno/arduino_uno.ino          Uno: sensors, count, LCD, LEDs
+  nodemcu_esp8266/nodemcu_esp8266.ino  NodeMCU: Wi-Fi, email, ThingSpeak
+  nodemcu_esp8266/secrets.example.h    copy to secrets.h and fill in
+scripts/                               setup + flash helpers (bash and PowerShell)
+docs/                                  wiring, notes, report, abstract, photos, demo video link
+.github/workflows/build.yml            compiles both sketches on every push
 ```
 
-## Setup & Configuration
+More details and the project history are in [docs/hardware-notes.md](docs/hardware-notes.md).
+Demo video: see [docs/video/video.txt](docs/video/video.txt).
 
-1. Install **Arduino IDE**, the **Arduino AVR Boards** package (`Arduino Uno`), and the **ESP8266 Board Package** (`NodeMCU 1.0 (ESP-12E Module)`).
-2. Install the `EMailSender` library in Arduino IDE.
-3. Copy [`src/secrets.example.h`](src/secrets.example.h) to `src/nodemcu/secrets.h` (gitignored) and enter your Wi-Fi SSID/password, sender Gmail + Google App Password, recipient email, and ThingSpeak Write API key.
-4. Open [`src/arduino_uno/arduino_uno.ino`](src/arduino_uno/arduino_uno.ino) in Arduino IDE and upload to **Arduino Uno**.
-5. Open [`code/nodemcu/nodemcu_esp8266.ino`](code/nodemcu/nodemcu_esp8266.ino) in Arduino IDE and upload at `9600` baud to **NodeMCU 1.0 (ESP-12E Module)**.
+## Limits
 
-## Project Images
+- Only one person can pass at a time; two people walking through together count as one.
+- The latest rewrite of both sketches, the scripts and the GitHub Actions file have not been run on
+  the real hardware or on every OS yet. If you hit a problem, please open an issue.
+- No schematic image yet.
 
-![Hardware Setup](docs/images/setup.jpg)
-![Working LCD and Sensors](images/working1.jpg)
-![Email Alert Notification](images/working2.jpg)
+## Author
 
-## Original Project Materials
-
-- **Master Technical Reference:** [`PROJECT_MASTER.md`](PROJECT_MASTER.md)
-- **Original Abstract:** [`abstract/abstract.txt`](abstract/abstract.txt)
-- **Project Report:** [`report/project_report.docx`](report/project_report.docx)
-- **Demo Video Link:** [`video/video.txt`](video/video.txt)
-
-## Known Limitations
-
-- **Replacement Arduino Uno Firmware:** The original Arduino Uno `.ino` was missing from the repository; [`code/arduino_uno/arduino_uno.ino`](code/arduino_uno/arduino_uno.ino) is a **new implementation** (compilation and hardware pin mappings verified by the project owner).
-- **Missing Circuit Diagram:** A schematic/circuit diagram image is not present in the repository.
-- **UART Level Shifting:** Arduino Uno operates at 5V logic while NodeMCU ESP8266 GPIO pins are 3.3V-tolerant only; ensure a voltage divider or logic level shifter is used on Uno TX → NodeMCU RX with a common ground.
-- **Validation Scope:** Both firmware builds, pin mappings, and physical hardware checks were confirmed by the project owner; automated CI compilation is not configured in this repository.
+Venkata Manohar Goplar. Originally built as a diploma project (ECE, MIST Hyderabad, 2024-25).
+Released under the MIT license.

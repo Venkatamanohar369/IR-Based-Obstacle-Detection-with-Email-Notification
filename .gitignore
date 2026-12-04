@@ -42,3 +42,7 @@ Thumbs.db
 desktop.ini
 ~$*.docx
 ~$*.doc
+
+# Made by scripts / local builds
+build/
+*.log
